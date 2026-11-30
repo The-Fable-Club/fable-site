@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 
 /**
- * Tracks which of the given element ids is crossing the middle of the
- * viewport. `resetKey` re-runs the observer after client navigation
- * (the home page's sections only exist while it is mounted).
+ * Tracks which of the given element ids is crossing the upper-middle of the
+ * viewport (or the last section when scrolled to the bottom). `resetKey`
+ * re-runs tracking after client navigation (the home page's sections only
+ * exist while it is mounted).
  */
 export function useActiveSection(ids: readonly string[], resetKey?: string) {
   const [current, setCurrent] = useState<string>(ids[0]);
@@ -15,17 +16,36 @@ export function useActiveSection(ids: readonly string[], resetKey?: string) {
       .map((id) => document.getElementById(id))
       .filter((e): e is HTMLElement => !!e);
     if (!els.length) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        const vis = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (vis) setCurrent(vis.target.id);
-      },
-      { rootMargin: "-40% 0px -50% 0px", threshold: [0, 0.01] },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const doc = document.documentElement;
+      if (doc.scrollHeight > window.innerHeight && window.scrollY + window.innerHeight >= doc.scrollHeight - 4) {
+        setCurrent(els[els.length - 1].id);
+        return;
+      }
+      const trigger = Math.min(window.innerHeight * 0.4, 320);
+      let active = els[0].id;
+      for (const el of els) {
+        if (el.getBoundingClientRect().top <= trigger) active = el.id;
+        else break;
+      }
+      setCurrent(active);
+    };
+
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(measure);
+    };
+
+    measure();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resetKey, ids.join("|")]);
 
