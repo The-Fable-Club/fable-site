@@ -156,10 +156,9 @@ export function PeopleStage({ people }: { people: Member[] }) {
   const [held, setHeld] = useState(false); // pointer or focus is on a card
   const [paused, setPaused] = useState(false); // the pause button
   const root = useRef<HTMLDivElement>(null);
-  // runs only while enough of it is on screen; the cards (and their photos) are only built once
-  // the section gets near the screen at all
+  // runs only while enough of it is on screen; Next <Image> defers photo loads natively so
+  // mounting cards upfront keeps the section height stable during anchor scrolls
   const inView = useInView(root, { amount: 0.35 });
-  const near = useInView(root, { once: true, margin: "600px 0px" });
   // how far the lit card's timer has run, 0..1
   const bar = useMotionValue(0);
 
@@ -399,21 +398,19 @@ export function PeopleStage({ people }: { people: Member[] }) {
           {/* the people, side by side. No initial={false} here: it would also stop the frame
               drawings and the timer, which mount inside, from animating */}
           <AnimatePresence mode="wait">
-            {near && (
-              <TeamRow
-                key={cat.label}
-                people={cat.people}
-                lit={p}
-                inView={inView}
-                bar={bar}
-                onLight={(i) => {
-                  if (i !== p) setP(i);
-                  hold();
-                }}
-                onRelease={release}
-                dark={bd.dark}
-              />
-            )}
+            <TeamRow
+              key={cat.label}
+              people={cat.people}
+              lit={p}
+              inView={inView}
+              bar={bar}
+              onLight={(i) => {
+                if (i !== p) setP(i);
+                hold();
+              }}
+              onRelease={release}
+              dark={bd.dark}
+            />
           </AnimatePresence>
         </div>
       </div>

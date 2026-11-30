@@ -59,6 +59,7 @@ export function Rail({ name }: { name: string }) {
     const el = id ? document.getElementById(id) : null;
     if (!el) return;
     e.preventDefault();
+    e.nativeEvent.stopPropagation();
     const from = window.scrollY;
     const to = Math.max(0, el.getBoundingClientRect().top + from);
     const dist = Math.abs(to - from);
