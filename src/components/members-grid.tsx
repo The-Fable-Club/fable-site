@@ -124,13 +124,13 @@ export function MembersGrid({ members }: { members: Member[] }) {
                     <li key={m.slug}>
                       <button
                         onClick={() => show(m.slug)}
-                        className="group block w-full text-left"
+                        className="group block w-full text-center"
                         aria-haspopup="dialog"
                       >
                         {m.photo ? (
                           // the photo in its own hand-drawn frame (drawn as it scrolls into view): no card around it
                           <span className="relative block aspect-[4/3]">
-                            <span className="absolute left-[9%] top-1/2 block h-[76%] -translate-y-1/2 transition-[translate,scale] duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-[calc(50%+6px)] group-hover:scale-[1.03]">
+                            <span className="absolute left-1/2 top-1/2 block h-[76%] -translate-x-1/2 -translate-y-1/2 transition-[translate,scale] duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-[calc(50%+6px)] group-hover:scale-[1.03]">
                               <FramedPhoto slug={m.slug} src={m.photo} drawInView sizes="240px" className="relative block aspect-square h-full" />
                             </span>
                           </span>
@@ -154,7 +154,7 @@ export function MembersGrid({ members }: { members: Member[] }) {
                         )}
                         <span className="mt-4 block font-display text-2xl leading-tight">{m.name}</span>
                         <span className="hud mt-1 block text-ink-faint">{m.role}</span>
-                        <span className="mt-3 flex flex-wrap gap-1.5">
+                        <span className="mt-3 flex flex-wrap justify-center gap-1.5">
                           {m.focus.map((f) => (
                             <span key={f} className="border border-ink/25 px-2 py-0.5 text-xs text-ink-soft">
                               {f}
