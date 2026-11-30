@@ -8,7 +8,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Clock, MapPin, Maximize2, Play, X } from "lucide-react";
 import { dateLabel, eventhubTarget, type ClubEvent } from "@/lib/events";
 import { resolveEventMedia, step, type EventMedia } from "@/lib/event-media";
-import { Hud, Ph } from "@/components/hud";
+import { Hud } from "@/components/hud";
 import { cn } from "@/lib/utils";
 
 const FLOW = [0.65, 0, 0.35, 1] as const;
@@ -160,11 +160,6 @@ function Lightbox({
                 <Image src={media.poster} alt={event.title} fill sizes="(min-width: 1088px) 1088px, 94vw" className="object-contain" />
               )}
             </div>
-            {media.placeholder && (
-              <p className="mt-3">
-                <Ph className="border-clay text-clay">Placeholder media</Ph>
-              </p>
-            )}
           </div>
         </Dialog.Popup>
       </Dialog.Portal>
@@ -313,7 +308,6 @@ export function EventsStage({ events }: { events: ClubEvent[] }) {
           <Hud className="text-night-soft tabular-nums">
             EVT {pad(active + 1)} / {pad(n)}
           </Hud>
-          {media.placeholder && <Ph className="border-clay text-clay">Placeholder media</Ph>}
         </div>
       </div>
 
