@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, Copy, Mail } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { Hud, Ph } from "@/components/hud";
+import { Hud } from "@/components/hud";
 import type { Team } from "@/lib/content";
 import { ANSWER_MAX, ApplicationInput, TEAMS, YEARS, fieldErrors } from "@/lib/submissions";
 import { questionsFor } from "@/lib/team-questions";
@@ -88,7 +88,6 @@ const labels: Record<string, string> = {
 export function JoinForm({
   contactEmail,
   taskPrompt,
-  taskIsPlaceholder,
   teams,
   nextSteps,
 }: {
@@ -391,7 +390,6 @@ export function JoinForm({
       <Part n="04" title="A short task">
         <div className="border-l-2 border-clay bg-paper-raised p-5">
           <p className="font-serif text-lg leading-relaxed">{taskPrompt}</p>
-          {taskIsPlaceholder && <Ph className="mt-3">Placeholder task: wording not final</Ph>}
           <p className="mt-3 text-sm text-ink-soft">
             There is no right answer and no code needed. A few honest sentences are plenty; we want to see how you think.
           </p>

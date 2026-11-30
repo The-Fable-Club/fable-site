@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/meta";
-import { Hud, PageHead, Ph } from "@/components/hud";
+import { Hud, PageHead } from "@/components/hud";
 import { EventRow } from "@/components/event-row";
 import { EventsCarousel } from "@/components/home/events-carousel";
 import { Timeline } from "@/components/timeline";
@@ -25,9 +25,7 @@ export default async function EventsPage() {
             : `${events.length} event${events.length === 1 ? "" : "s"} so far. Open one to see the details and register.`
         }
         art="/art/party.svg"
-      >
-        <Ph className="mt-6">Dates, venues and links are placeholders</Ph>
-      </PageHead>
+      />
 
       {current.length > 0 && (
         <section id="highlights" aria-labelledby="highlights-title" className="bg-paper-sunken py-16 md:py-24">

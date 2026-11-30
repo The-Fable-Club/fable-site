@@ -27,7 +27,7 @@ import {
 import { initials, type Member } from "@/lib/members";
 import { alongEdge, FramedPhoto, PF, photoFrameFor, type Pt } from "@/components/framed-photo";
 import { backdropFor, BackdropSvg } from "@/components/home/people-backdrops";
-import { ArrowBtn, Ph } from "@/components/hud";
+import { ArrowBtn } from "@/components/hud";
 import { cn } from "@/lib/utils";
 
 const FLOW = [0.65, 0, 0.35, 1] as const;
@@ -370,7 +370,6 @@ export function PeopleStage({ people }: { people: Member[] }) {
               <div aria-hidden className="mt-4 h-[3px] w-40" style={{ background: "linear-gradient(90deg,#d97757 0 33%,#6a9bcc 33% 66%,#788c5d 66%)" }} />
             </div>
             <div className="flex items-center gap-3">
-              <Ph className={bd.dark ? "border-clay text-clay" : undefined}>Placeholder bios</Ph>
               <button
                 type="button"
                 onClick={() => setPaused((v) => !v)}

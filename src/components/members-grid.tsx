@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Compass, ExternalLink, GraduationCap, Landmark, LayoutGrid, Mail, Users } from "lucide-react";
 import { initials, type Member } from "@/lib/members";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { Hud, Ph } from "@/components/hud";
+import { Hud } from "@/components/hud";
 import { FramedPhoto } from "@/components/framed-photo";
 import { cn } from "@/lib/utils";
 
@@ -229,7 +229,6 @@ export function MembersGrid({ members }: { members: Member[] }) {
                     </a>
                   )}
                 </div>
-                <Ph className="mt-6">Placeholder profile</Ph>
               </div>
             </div>
           )}

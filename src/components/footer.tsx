@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Club } from "@/lib/content";
-import { Hud, Ph } from "@/components/hud";
+import { Hud } from "@/components/hud";
 import { SocialIcon } from "@/components/social-icon";
 
 const cols = [
@@ -32,7 +32,6 @@ export function Footer({ club }: { club: Club }) {
           <p className="mt-4 max-w-[34ch] font-serif text-base leading-relaxed">
             A Claude club at {club.institution}. {club.office}.
           </p>
-          <Ph className="mt-5 border-clay text-clay">Content is placeholder</Ph>
         </div>
 
         {cols.map((c) => (

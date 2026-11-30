@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Mail } from "lucide-react";
-import { Banner, Hud, Ph } from "@/components/hud";
+import { Banner, Hud } from "@/components/hud";
 import { Hero } from "@/components/home/hero";
 import { AimsDial } from "@/components/home/aims-dial";
 import { EventsStage } from "@/components/home/events-stage";
@@ -94,9 +94,6 @@ export default async function Home() {
           <div className="mx-auto max-w-[90rem] px-6 md:px-12">
             <PeopleStage people={people} />
           </div>
-          <p className="mx-auto mt-4 max-w-6xl px-6 md:px-12">
-            <Ph>Names, bios and contacts are placeholders</Ph>
-          </p>
         </section>
       </div>
 

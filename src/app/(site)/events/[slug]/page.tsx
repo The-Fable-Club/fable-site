@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, Clock, GraduationCap, Lock, MapPin, Users } from "lucide-react";
-import { HomeCrumb, Hud, Ph } from "@/components/hud";
+import { HomeCrumb, Hud } from "@/components/hud";
 import { StatusDot } from "@/components/timeline";
 import { getContent } from "@/lib/content";
 import { bySlug, dateLabel, eventhubTarget, isOpen } from "@/lib/events";
@@ -126,7 +126,6 @@ async function EventDetail({
                 </li>
               ))}
             </ul>
-            <Ph className="mt-8">Event details are placeholders</Ph>
 
             {e.faq.length > 0 && (
               <>
