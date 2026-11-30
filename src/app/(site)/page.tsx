@@ -133,23 +133,23 @@ export default async function Home() {
       {/* Contact */}
       <section id="contact" className="bg-paper-raised">
         <div className="mx-auto grid max-w-6xl gap-12 px-6 py-20 md:grid-cols-[1.1fr_1fr] md:px-12 md:py-28">
-          <div>
+          <div className="min-w-0">
             <Hud className="text-ink-faint">Contact and socials</Hud>
             <h2 className="mt-3 max-w-[12ch] font-display text-[clamp(2.75rem,1.7rem+4.6vw,6rem)] leading-[0.96]">
               Say hello.
             </h2>
             <a
               href={`mailto:${club.contactEmail}`}
-              className="mt-8 inline-flex items-center gap-3 border-b-2 border-ink pb-1 font-display text-3xl transition-colors duration-500 ease-flow hover:border-clay-deep hover:text-clay-deep md:text-4xl"
+              className="mt-8 inline-flex max-w-full items-center gap-2.5 break-all border-b-2 border-ink pb-1 font-display text-[clamp(1.25rem,5.2vw,2.25rem)] transition-colors duration-500 ease-flow hover:border-clay-deep hover:text-clay-deep sm:gap-3"
             >
-              <Mail className="size-7" aria-hidden />
+              <Mail className="size-5 shrink-0 sm:size-7" aria-hidden />
               {club.contactEmail}
             </a>
             <p className="mt-5 max-w-[40ch] font-serif text-lg text-ink-soft">
               Questions about joining, events or working with the club. We read everything.
             </p>
           </div>
-          <div className="space-y-10">
+          <div className="min-w-0 space-y-10">
             <div>
               <Hud className="text-ink-faint">Find us online</Hud>
               <ul className="mt-3 border-t border-ink">
