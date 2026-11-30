@@ -102,10 +102,12 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
   background: var(--color-paper);
 }
 
 body {
+  overflow-x: clip;
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
