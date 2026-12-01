@@ -137,7 +137,7 @@ export default async function JoinPage() {
 
             {r.state === "open" && (
               <div id="apply" className="scroll-mt-24">
-                <JoinForm contactEmail={club.contactEmail} taskPrompt={r.taskPrompt} taskIsPlaceholder={r.taskIsPlaceholder} teams={teams} nextSteps={after} />
+                <JoinForm contactEmail={club.contactEmail} taskPrompt={r.taskPrompt} taskIsPlaceholder={r.taskIsPlaceholder} teams={teams} intake={r.intake} nextSteps={after} />
               </div>
             )}
 

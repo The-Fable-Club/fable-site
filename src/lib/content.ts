@@ -121,7 +121,7 @@ export function toMember(m: SnapshotMember): Member {
   return {
     slug: m.slug,
     name: m.name,
-    role: m.role === "Technical" ? "Projects" : m.role, // the board renamed this team (Nov 2026)
+    role: m.role === "Technical" || m.role === "Projects" ? "Cloud DevOps & Security" : m.role, // the board renamed this team (Nov/Dec 2026)
     group: m.group,
     order: m.order,
     department: m.department,
@@ -164,7 +164,16 @@ export async function getContent(): Promise<Content> {
 }
 
 /** A team applicants can pick on /join, with what it does and looks for (content/teams.json). */
-export type Team = { name: string; short: string; about: string; lookingFor: string[]; niceToHave: string[]; questions: string[] };
+export type Team = {
+  name: string;
+  short: string;
+  about: string;
+  lookingFor: string[];
+  niceToHave: string[];
+  toolsHint: string;
+  prefQuestionIndex: number;
+  questions: string[];
+};
 
 /** The team descriptions shown on /join. Edit content/teams.json; docs/TEAMS.md has the board's full wording. */
 export function readTeams(): Team[] {

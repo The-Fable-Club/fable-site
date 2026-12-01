@@ -3,11 +3,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 // The applications route reads the recruitment settings from content/club.json; tests set them here.
 const rec = vi.hoisted(() => ({ value: { status: "open", intake: "2026-27", taskPrompt: "t" } as Record<string, unknown> }));
 vi.mock("@/lib/content", async (orig) => ({ ...(await orig<object>()), readRecruitment: () => rec.value }));
-import { ApplicationInput, QuestionInput, RegistrationInput, fieldErrors, guardRequest, insertRow, mapDbError, readJsonLimited } from "@/lib/submissions";
+import { ApplicationInput, QuestionInput, RegistrationInput, applicationRow, fieldErrors, guardRequest, insertRow, mapDbError, readJsonLimited } from "@/lib/submissions";
 import { POST as postQuestion } from "@/app/api/questions/route";
 import { POST as postRegistration } from "@/app/api/registrations/route";
 import { POST as postApplication } from "@/app/api/applications/route";
-import { questionsFor } from "@/lib/team-questions";
+import { backupQuestionFor, questionsFor } from "@/lib/team-questions";
 
 const person = { name: "Ada Lovelace", reg_no: "25abc1234", email: "ada@vit.ac.in", department: "CSE", year: "2nd", consent: true };
 const reg = (o: Record<string, unknown> = {}) => ({ ...person, event_slug: "some-event", ...o });
@@ -15,9 +15,30 @@ const app = (o: Record<string, unknown> = {}) => ({
   ...person,
   email: "Ada.Lovelace2025@VITstudent.ac.in",
   phone: "+91 98765 43210",
+  resume_url: "",
+  github_url: "",
+  linkedin_url: "",
+  portfolio_url: "",
   team: "Agentic AI",
-  answers: ["I built a Discord bot with Claude Code that triages issues.", "A reminder agent reading the event sheet, checked by a daily test run.", "I ran my hostel's fest stall for three days when the lead dropped out."],
+  tools: "Python, Claude Code, Git",
+  answers: [
+    "I built a Discord bot with Claude Code that triages issues.",
+    "A reminder agent reading the event sheet, checked by a daily test run.",
+    "I would validate tool arguments and add a dry-run confirmation before external actions.",
+    "I ran my hostel's fest stall for three days when the lead dropped out.",
+  ],
+  team_2: "Web Development",
+  team_2_tools: "React, Next.js, Tailwind",
+  team_2_a: "Yes, I built and deployed a club event page using Next.js on Vercel.",
+  team_3: "",
+  team_3_tools: "",
+  team_3_a: "",
   why: "I want to build agents with Claude.",
+  other_club: false,
+  other_club_name: "",
+  other_club_role: "",
+  other_club_work: "",
+  other_club_learnings: "",
   task: "I would hand it my lab-record formatting, with read access to my notes only.",
   ...o,
 });
@@ -64,6 +85,20 @@ describe("validation", () => {
   });
   it("application: every answer the club asked for, with readable errors", () => {
     expect(ApplicationInput.safeParse(app()).success).toBe(true);
+    expect(ApplicationInput.safeParse(app({ team: "Cloud DevOps & Security", team_2: "Not sure yet" })).success).toBe(true);
+    expect(
+      ApplicationInput.safeParse(
+        app({
+          team_3: "Cloud DevOps & Security",
+          team_3_tools: "Linux, Docker",
+          team_3_a: "Deployed a containerized app behind Nginx with GitHub Actions.",
+          resume_url: "https://drive.google.com/file/d/123",
+          github_url: "https://github.com/adalovelace",
+          linkedin_url: "https://linkedin.com/in/adalovelace",
+          portfolio_url: "https://adalovelace.example",
+        }),
+      ).success,
+    ).toBe(true);
     const bad = (o: Record<string, unknown>) => {
       const r = ApplicationInput.safeParse(app(o));
       return r.success ? null : fieldErrors(r.error);
@@ -73,12 +108,70 @@ describe("validation", () => {
     expect(bad({ phone: "" })?.phone).toBeTruthy();
     expect(bad({ phone: "call me" })?.phone).toBeTruthy();
     expect(bad({ team: "Marketing" })?.team).toBeTruthy();
-    // team answers: one per question, each a sentence or two; the error names the box
-    expect(bad({ answers: ["A real first answer, long enough.", "short", "A real third answer, long enough."] })?.a1).toBeTruthy();
+    expect(bad({ team: "Projects" })?.team).toBeTruthy();
+    expect(bad({ team: "Not sure yet" })?.team).toBeTruthy();
+    expect(bad({ tools: "a" })?.tools).toBeTruthy();
+    // team answers: one per question (3 team + 1 shared), each a sentence or two; the error names the box
+    expect(bad({ answers: ["A real first answer, long enough.", "short", "A real third answer, long enough.", "A real fourth answer, long enough."] })?.a1).toBeTruthy();
     expect(bad({ answers: ["Only one answer, though it is long enough."] })?.answers).toBeTruthy();
     expect(bad({ answers: undefined })?.answers).toBeTruthy();
-    expect(bad({ answers: ["x".repeat(1201), "A real second answer, long enough.", "A real third answer, long enough."] })?.a0).toBeTruthy();
-    expect(bad({ team: "Finance" })).toBeNull(); // every team asks three
+    expect(
+      bad({
+        answers: ["x".repeat(1201), "A real second answer, long enough.", "A real third answer, long enough.", "A real fourth answer, long enough."],
+      })?.a0,
+    ).toBeTruthy();
+    expect(bad({ team: "Finance" })).toBeNull(); // every department asks four (3 own + 1 shared)
+    // 2nd and 3rd preferences
+    expect(bad({ team_2: "" })?.team_2).toBeTruthy();
+    expect(bad({ team_2: "Agentic AI" })?.team_2).toBeTruthy();
+    expect(bad({ team_2_tools: "x" })?.team_2_tools).toBeTruthy();
+    expect(bad({ team_2_a: "too short" })?.team_2_a).toBeTruthy();
+    expect(bad({ team_3: "Agentic AI", team_3_tools: "Python", team_3_a: "Long enough answer for 3rd choice." })?.team_3).toBeTruthy();
+    expect(bad({ team_3: "Web Development", team_3_tools: "React", team_3_a: "Long enough answer for 3rd choice." })?.team_3).toBeTruthy();
+    expect(bad({ team_2: "Not sure yet", team_3: "Not sure yet", team_3_tools: "Tools", team_3_a: "Long enough answer for 3rd choice." })?.team_3).toBeTruthy();
+    expect(bad({ team_3: "Operations", team_3_tools: "", team_3_a: "short" })?.team_3_tools).toBeTruthy();
+    expect(bad({ team_3: "Operations", team_3_tools: "Notion", team_3_a: "short" })?.team_3_a).toBeTruthy();
+    // optional URLs: invalid rejected, blank accepted
+    expect(bad({ resume_url: "javascript:alert(1)" })?.resume_url).toBeTruthy();
+    expect(bad({ github_url: "not-a-url" })?.github_url).toBeTruthy();
+    expect(bad({ linkedin_url: "ftp://linkedin.com/in/x" })?.linkedin_url).toBeTruthy();
+    expect(bad({ portfolio_url: "https://evil.example/with spaces" })?.portfolio_url).toBeTruthy();
+    // other clubs: required boolean + conditional 4 fields
+    expect(bad({ other_club: undefined })?.other_club).toBeTruthy();
+    expect(bad({ other_club: true })?.other_club_name).toBeTruthy();
+    expect(bad({ other_club: true, other_club_name: "ACM" })?.other_club_role).toBeTruthy();
+    expect(bad({ other_club: true, other_club_name: "ACM", other_club_role: "Lead" })?.other_club_work).toBeTruthy();
+    expect(
+      bad({ other_club: true, other_club_name: "ACM", other_club_role: "Lead", other_club_work: "Organized two campus hackathons." })?.other_club_learnings,
+    ).toBeTruthy();
+    expect(
+      ApplicationInput.safeParse(
+        app({
+          other_club: true,
+          other_club_name: "ACM",
+          other_club_role: "Lead",
+          other_club_work: "Organized two campus hackathons.",
+          other_club_learnings: "Learned how to coordinate speakers and logistics cleanly.",
+        }),
+      ).success,
+    ).toBe(true);
+    // other_club=false strips leftover conditional fields in applicationRow
+    const stripped = applicationRow(
+      ApplicationInput.parse(
+        app({
+          other_club: false,
+          other_club_name: "Leftover Club",
+          other_club_role: "Member",
+          other_club_work: "Should not be stored.",
+          other_club_learnings: "Should not be stored.",
+        }),
+      ),
+      "2026-27",
+    );
+    expect(stripped.other_club_name).toBeNull();
+    expect(stripped.other_club_role).toBeNull();
+    expect(stripped.other_club_work).toBeNull();
+    expect(stripped.other_club_learnings).toBeNull();
     expect(bad({ why: "short" })?.why).toBeTruthy();
     expect(bad({ why: "x".repeat(2001) })?.why).toBeTruthy();
     expect(bad({ task: "too short" })?.task).toBeTruthy();
@@ -179,10 +272,26 @@ describe("API routes", () => {
       phone: "+91 98765 43210",
       department: "CSE",
       year: "2nd",
+      resume_url: null,
+      github_url: null,
+      linkedin_url: null,
+      portfolio_url: null,
       team: "Agentic AI",
-      why: "I want to build agents with Claude.",
-      task: "I would hand it my lab-record formatting, with read access to my notes only.",
+      tools: "Python, Claude Code, Git",
       answers: questionsFor("Agentic AI").map((q, i) => ({ q, a: (app().answers as string[])[i] })),
+      team_2: "Web Development",
+      team_2_tools: "React, Next.js, Tailwind",
+      team_2_answer: { q: backupQuestionFor("Web Development"), a: app().team_2_a },
+      team_3: null,
+      team_3_tools: null,
+      team_3_answer: null,
+      why: "I want to build agents with Claude.",
+      other_club: false,
+      other_club_name: null,
+      other_club_role: null,
+      other_club_work: null,
+      other_club_learnings: null,
+      task: "I would hand it my lab-record formatting, with read access to my notes only.",
       intake: "2026-27",
     });
   });
