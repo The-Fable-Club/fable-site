@@ -70,12 +70,5 @@ Updated December 2026:
 
 **Where the board reads them:** the CMS Applications screen (filterable by team and preference rank: any / 1st / 2nd / 3rd), the new-application email, and the CSV export.
 
-## Recruitment timeline (2026-27 intake)
-Set in `content/club.json` → `recruitment.timeline`; `/join` shows it as "Key dates".
-
-| When | What |
-|---|---|
-| 1–4 Dec | Applications |
-| 5–6 Dec | Online interviews |
-| 7 Dec | Results announced |
-| 10 Dec | First event (may move later if the schedule is too tight) |
+## Recruitment closing date (2026-27 intake)
+Set in `content/club.json` → `recruitment.closes` (`2026-12-06`). `/api/applications` closes automatically at midnight IST after that date, and `/join` updates within an hour (`getContent()` cache).

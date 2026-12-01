@@ -156,22 +156,6 @@ export default async function JoinPage() {
           </div>
 
           <aside className="space-y-12 md:pt-2">
-            {r.state === "open" && (
-              <div>
-                <Hud className="text-ink-faint">Key dates</Hud>
-                <ol className="mt-4 divide-y divide-ink/15 border-y border-ink/15">
-                  {steps.map((s) => (
-                    <li key={s.t} className="flex gap-4 py-4">
-                      <Hud className="w-16 shrink-0 pt-1 text-clay-deep">{s.when}</Hud>
-                      <div>
-                        <p className="font-display text-xl leading-tight">{s.t}</p>
-                        <p className="mt-1 text-sm text-ink-soft">{s.d}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            )}
             <div>
               <Hud className="text-ink-faint">The short version</Hud>
               <dl className="mt-4 divide-y divide-ink/15 border-y border-ink/15">
