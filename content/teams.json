@@ -1,5 +1,5 @@
 {
-  "_note": "What applicants see when they pick a team on /join, and the questions that team asks (plus `everyone`, asked of every applicant). Full board wording, open questions and suggestions are in docs/TEAMS.md. The names must match TEAMS in src/lib/submissions.ts and fable-cms src/lib/applications.ts.",
+  "_note": "What applicants see when they pick a team on /join, and the questions that team asks (plus `everyone`, asked of every applicant). Full board wording, open questions and suggestions are in docs/TEAMS.md. The names must match DEPARTMENTS / TEAMS in src/lib/submissions.ts and fable-cms src/lib/applications.ts.",
   "teams": [
     {
       "name": "Web Development",
@@ -9,15 +9,18 @@
         "Planning and shipping sites or apps from the club's ideas",
         "Understanding tech stacks and how the pieces connect (hosting, databases, auth, APIs)",
         "Looking after the club's GitHub repositories",
-        "Interest in security: testing and hardening what we build"
+        "Interest in testing, debugging, and hardening what we build"
       ],
       "niceToHave": [
         "UI design or Figma skills, for the artwork on our sites and apps",
         "Coding experience (helpful, not required)"
       ],
+      "toolsHint": "e.g. HTML/CSS/JS, React or Next.js, Tailwind, Git/GitHub, SQL/Supabase, Figma, Vercel, Claude Code or Cursor",
+      "prefQuestionIndex": 1,
       "questions": [
         "Pick a website or app you use a lot. How do you think it is put together: what runs in the browser, where the data lives, how it is hosted? Guesses are fine.",
-        "Have you built, set up or looked after a site, app or repo before, with or without AI? Tell us your part, and add a link if you have one."
+        "Have you built, set up or looked after a site, app or repo before, with or without AI? Tell us your part, and add a link if you have one.",
+        "Imagine our event registration page stops saving sign-ups 30 minutes before an event opens. Walk us through how you would investigate and narrow down what broke."
       ]
     },
     {
@@ -27,34 +30,41 @@
       "lookingFor": [
         "Real experience building with AI tools such as Claude Code, with work you can show",
         "Agents with tool calling and memory, or several agents working together",
-        "Automating workflows end to end, including CI/CD and basic DevOps",
+        "Automating workflows end to end, including testing and reliability checks",
         "Python or TypeScript fundamentals, enough to debug what the AI writes"
       ],
       "niceToHave": [
         "RAG, vector databases or context engineering",
         "Frameworks such as LangGraph or the Claude Agent SDK"
       ],
+      "toolsHint": "e.g. Python, TypeScript, Claude/Claude Code, Cursor, LangGraph, n8n/Make, REST APIs/MCP, vector DBs, Git",
+      "prefQuestionIndex": 0,
       "questions": [
         "Tell us about something you have made with AI tools: what it does, which tools you used and what broke along the way. Add a link if you have one.",
-        "Pick one repetitive job in a club or at college, like reminders, approvals or attendance. How would you automate it end to end, and how would you know it is working?"
+        "Pick one repetitive job in a club or at college, like reminders, approvals or attendance. How would you automate it end to end, and how would you know it is working?",
+        "AI agents can hallucinate, pick the wrong tool, or loop unexpectedly. If an agent you built could email students or update a database, what safeguards or checks would you put around it?"
       ]
     },
     {
-      "name": "Projects",
-      "short": "The club's planners: ideas, research and project direction.",
-      "about": "Projects is where the club's ideas start. You brainstorm what we should build, check whether an idea is new and actually doable, and plan it so the other teams can deliver it.",
+      "name": "Cloud DevOps & Security",
+      "short": "Runs the club's cloud infrastructure, CI/CD pipelines, deployments, and security.",
+      "about": "Cloud DevOps & Security keeps what the club builds fast, reliable, and safe. You set up hosting and staging environments, automate checks and deployments, and test our sites and workflows for misconfigurations or security flaws.",
       "lookingFor": [
-        "Coming up with project and event ideas",
-        "Checking whether an idea is original (has it been done?) and feasible (can we build it in time?)",
-        "Turning an idea into a plan with clear steps for the other teams",
-        "Curiosity about what is new in AI"
+        "Comfort with Linux/terminal basics, Git/GitHub, and how web deployments work",
+        "Interest in cloud platforms (AWS, GCP, Azure, Vercel, Cloudflare), containers (Docker), or CI/CD (GitHub Actions)",
+        "A security mindset: spotting leaked secrets, broken access controls, or common web flaws",
+        "Documenting setups clearly so other teams can ship safely"
       ],
       "niceToHave": [
-        "Experience running or planning a project, in college or outside it"
+        "Hands-on experience with Docker, Terraform, Nginx, reverse proxies, or cloud deployments",
+        "CTF, TryHackMe, HackTheBox, or web security testing (Burp Suite, Nmap, OWASP)"
       ],
+      "toolsHint": "e.g. Linux/Bash, Docker, Git/GitHub Actions, AWS/GCP/Azure/Cloudflare, Vercel, Nginx, Burp Suite, Nmap, Wireshark",
+      "prefQuestionIndex": 2,
       "questions": [
-        "Pitch one project the club could build, in a few lines. Who is it for, and why hasn't it been done (or done well) already?",
-        "How would you check that idea is doable in one semester? What would you look up or try first?"
+        "Suppose another team built a Next.js + Postgres web app and needs separate staging and production environments. How would you deploy it, manage secrets safely, and run automated checks before release?",
+        "Pick one common security mistake student projects make (e.g. leaked API keys, broken access control, SQL injection, XSS, or open cloud storage). Explain how it happens and how you would prevent or test for it.",
+        "Tell us about something you have deployed, containerized, automated with CI/CD, or tested for security (including labs or CTFs). What did you set up, and what broke along the way?"
       ]
     },
     {
@@ -72,9 +82,12 @@
       "niceToHave": [
         "Experience in event management, team coordination or running operations"
       ],
+      "toolsHint": "e.g. Notion, Google Sheets/Excel, Google Forms/Docs, Trello/Jira, WhatsApp/Discord coordination, Canva",
+      "prefQuestionIndex": 0,
       "questions": [
         "The speaker cancels two hours before an event. Walk us through what you do next.",
-        "Tell us about an event, fest or team activity you helped run. What was your part?"
+        "Tell us about an event, fest or team activity you helped run. What was your part?",
+        "Three days before a workshop, venue permissions, poster publicity, and registration tracking are all behind schedule. How do you get the teams aligned and recover?"
       ]
     },
     {
@@ -91,9 +104,12 @@
       "niceToHave": [
         "Sponsorship, fundraising or treasury experience"
       ],
+      "toolsHint": "e.g. Excel or Google Sheets (budgets/formulas), PowerPoint/Google Slides/Canva (sponsor decks), email/LinkedIn outreach",
+      "prefQuestionIndex": 0,
       "questions": [
         "Pitch the club to a sponsor in three or four sentences. What do they get back?",
-        "A workshop for 60 people has ₹5,000. Roughly how would you split it, and what would you cut first if it dropped to ₹3,000?"
+        "A workshop for 60 people has ₹5,000. Roughly how would you split it, and what would you cut first if it dropped to ₹3,000?",
+        "Most potential sponsors ignore a first email or say no. How would you find the right person to contact at a company and improve the odds of getting a reply?"
       ]
     },
     {
@@ -111,20 +127,24 @@
         "Video editing in Premiere Pro, CapCut or DaVinci Resolve",
         "Basic UI design in Figma"
       ],
+      "toolsHint": "e.g. Canva, Figma, Adobe Photoshop, Illustrator, Premiere Pro, CapCut, DaVinci Resolve, After Effects",
+      "prefQuestionIndex": 0,
       "questions": [
         "Share a poster, post, video or design you made (a link is best) and tell us which tool you used.",
-        "Pick a post or page from any club or brand. What is one thing you would change about how it looks, and why?"
+        "Pick a post or page from any club or brand. What is one thing you would change about how it looks, and why?",
+        "Write a short 2–3 line Instagram caption or WhatsApp announcement for a hands-on AI workshop by The Fable Club that makes students actually want to attend."
       ]
     },
     {
       "name": "Not sure yet",
-      "short": "Pick this if you'd like us to help you choose.",
-      "about": "That's fine. Tell us below what you'd like to build or learn, and we'll suggest a team during the short chat.",
+      "short": "Available as a second or third preference if you'd like us to help place you.",
+      "about": "Tell us what kind of work you'd enjoy trying as a backup role, and we'll suggest a good fit during the short chat.",
       "lookingFor": [],
       "niceToHave": [],
+      "toolsHint": "e.g. any coding languages, design tools, spreadsheets, video editors, or AI assistants you use",
+      "prefQuestionIndex": 0,
       "questions": [
-        "What would you like to build or learn in the club?",
-        "What are you already good at, in tech or outside it?"
+        "What kind of work would you be most interested in trying as a backup role, and what strengths or skills do you already bring?"
       ]
     }
   ],

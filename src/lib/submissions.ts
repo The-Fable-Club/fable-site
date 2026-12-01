@@ -1,20 +1,46 @@
 // Validation and the database insert for the two live forms (join application,
 // event registration). Pure where possible so it can be tested without a network.
 import { z } from "zod";
-import { questionsFor } from "@/lib/team-questions";
+import { backupQuestionFor, questionsFor } from "@/lib/team-questions";
 
 // No compiled validators: they need eval, which the site's CSP forbids (zod would only probe for it, but the probe is reported as a violation).
 z.config({ jitless: true });
 
 export const REG_NO = /^\d{2}[A-Za-z]{3}\d{4,5}$/;
 export const YEARS = ["1st", "2nd", "3rd", "4th", "Postgraduate"] as const;
-/** The board's teams, as applicants can pick them (plus "not sure"). */
-export const TEAMS = ["Web Development", "Agentic AI", "Projects", "Operations", "Finance", "Creative & Communications", "Not sure yet"] as const;
+/** Core departments (compulsory 1st preference on /join). */
+export const DEPARTMENTS = ["Web Development", "Agentic AI", "Cloud DevOps & Security", "Operations", "Finance", "Creative & Communications"] as const;
+/** All teams selectable for 2nd/3rd preferences and CMS filters. */
+export const TEAMS = [...DEPARTMENTS, "Not sure yet"] as const;
 /** VIT student mailboxes. */
 export const VIT_EMAIL = /^[^\s@]+@vitstudent\.ac\.in$/i;
 export const PHONE = /^[0-9+()\- ]{7,20}$/;
 
 const text = (min: number, max: number, msg: string) => z.string().trim().min(min, msg).max(max, msg);
+const optionalText = (max: number, msg = `Keep this under ${max} characters.`) =>
+  z
+    .string()
+    .trim()
+    .max(max, msg)
+    .optional()
+    .transform((v) => (v === "" ? undefined : v));
+
+const optionalUrl = z
+  .string()
+  .trim()
+  .max(500, "Keep the link under 500 characters.")
+  .refine((v) => {
+    if (v === "") return true;
+    try {
+      const u = new URL(v);
+      return (u.protocol === "https:" || u.protocol === "http:") && !/\s/.test(v);
+    } catch {
+      return false;
+    }
+  }, "Enter a valid link starting with https:// (or leave it empty).")
+  .optional()
+  .transform((v) => (v === "" ? undefined : v));
+
 const person = {
   name: text(2, 120, "Enter your full name."),
   reg_no: z
@@ -43,14 +69,64 @@ export const ApplicationInput = z
       .regex(VIT_EMAIL, "Use your VIT student email (it ends in @vitstudent.ac.in).")
       .transform((v) => v.toLowerCase()),
     phone: z.string().trim().regex(PHONE, "Enter your phone or WhatsApp number."),
-    team: z.enum(TEAMS, { message: "Pick a team, or “Not sure yet”." }),
-    why: text(20, 2000, "Tell us a little more (at least a sentence)."),
-    task: text(20, 3000, "Answer the short task in a few sentences."),
+    resume_url: optionalUrl,
+    github_url: optionalUrl,
+    linkedin_url: optionalUrl,
+    portfolio_url: optionalUrl,
+    team: z.enum(DEPARTMENTS, { message: "Pick your first preference department." }),
+    tools: text(2, 600, "List the tools, software, or languages you can use (at least 2 characters)."),
     // in the order questionsFor(team) lists them
     answers: z.array(text(15, ANSWER_MAX, "Answer this in a sentence or two.")).max(6).default([]),
+    team_2: z.enum(TEAMS, { message: "Pick a second preference." }),
+    team_2_tools: text(2, 600, "List any tools you can use for your second preference."),
+    team_2_a: text(15, ANSWER_MAX, "Answer this in a sentence or two."),
+    team_3: z
+      .union([z.literal(""), z.enum(TEAMS, { message: "Choose a valid third preference." })])
+      .optional()
+      .transform((v) => (v === "" ? undefined : v)),
+    team_3_tools: optionalText(600),
+    team_3_a: optionalText(ANSWER_MAX),
+    why: text(20, 2000, "Tell us a little more (at least a sentence)."),
+    other_club: z.boolean({ message: "Choose Yes or No for other club experience." }),
+    other_club_name: optionalText(150),
+    other_club_role: optionalText(120),
+    other_club_work: optionalText(1500),
+    other_club_learnings: optionalText(1500),
+    task: text(20, 3000, "Answer the short task in a few sentences."),
   })
-  // only a hand-made request gets this wrong: the form always sends one answer per question
-  .refine((v) => v.answers.length === questionsFor(v.team).length, { path: ["answers"], message: "Answer each of your team’s questions." });
+  .superRefine((v, ctx) => {
+    if (v.answers.length !== questionsFor(v.team).length) {
+      ctx.addIssue({ code: "custom", path: ["answers"], message: "Answer each of your team’s questions." });
+    }
+    if (v.team_2 === v.team) {
+      ctx.addIssue({ code: "custom", path: ["team_2"], message: "Second preference must be different from your first." });
+    }
+    if (v.team_3) {
+      if (v.team_3 === v.team || v.team_3 === v.team_2) {
+        ctx.addIssue({ code: "custom", path: ["team_3"], message: "Third preference must be different from your first two." });
+      }
+      if (!v.team_3_tools || v.team_3_tools.length < 2) {
+        ctx.addIssue({ code: "custom", path: ["team_3_tools"], message: "List any tools you can use for your third preference." });
+      }
+      if (!v.team_3_a || v.team_3_a.length < 15) {
+        ctx.addIssue({ code: "custom", path: ["team_3_a"], message: "Answer this in a sentence or two." });
+      }
+    }
+    if (v.other_club) {
+      if (!v.other_club_name || v.other_club_name.length < 2) {
+        ctx.addIssue({ code: "custom", path: ["other_club_name"], message: "Tell us which club(s) you were part of." });
+      }
+      if (!v.other_club_role || v.other_club_role.length < 2) {
+        ctx.addIssue({ code: "custom", path: ["other_club_role"], message: "Tell us what role you had." });
+      }
+      if (!v.other_club_work || v.other_club_work.length < 10) {
+        ctx.addIssue({ code: "custom", path: ["other_club_work"], message: "Tell us about the projects or events you took part in (at least 10 characters)." });
+      }
+      if (!v.other_club_learnings || v.other_club_learnings.length < 10) {
+        ctx.addIssue({ code: "custom", path: ["other_club_learnings"], message: "Tell us what you learnt from that experience (at least 10 characters)." });
+      }
+    }
+  });
 export type ApplicationInput = z.infer<typeof ApplicationInput>;
 
 export const RegistrationInput = z.object({
@@ -95,6 +171,8 @@ export function fieldErrors(error: z.ZodError): FieldErrors {
 
 /** The row sent to Supabase (no consent/honeypot columns). */
 export function applicationRow(v: ApplicationInput, intake: string) {
+  const q2 = backupQuestionFor(v.team_2);
+  const q3 = v.team_3 ? backupQuestionFor(v.team_3) : null;
   return {
     name: v.name,
     reg_no: v.reg_no,
@@ -102,11 +180,27 @@ export function applicationRow(v: ApplicationInput, intake: string) {
     phone: v.phone,
     department: v.department,
     year: v.year,
+    resume_url: v.resume_url ?? null,
+    github_url: v.github_url ?? null,
+    linkedin_url: v.linkedin_url ?? null,
+    portfolio_url: v.portfolio_url ?? null,
     team: v.team,
-    why: v.why,
-    task: v.task,
+    tools: v.tools,
     // kept with the wording asked, so the CMS shows the right question even after teams.json changes
     answers: questionsFor(v.team).map((q, i) => ({ q, a: v.answers[i] })),
+    team_2: v.team_2,
+    team_2_tools: v.team_2_tools,
+    team_2_answer: q2 ? { q: q2, a: v.team_2_a } : null,
+    team_3: v.team_3 ?? null,
+    team_3_tools: v.team_3 ? (v.team_3_tools ?? null) : null,
+    team_3_answer: v.team_3 && q3 && v.team_3_a ? { q: q3, a: v.team_3_a } : null,
+    why: v.why,
+    other_club: v.other_club,
+    other_club_name: v.other_club ? (v.other_club_name ?? null) : null,
+    other_club_role: v.other_club ? (v.other_club_role ?? null) : null,
+    other_club_work: v.other_club ? (v.other_club_work ?? null) : null,
+    other_club_learnings: v.other_club ? (v.other_club_learnings ?? null) : null,
+    task: v.task,
     intake,
   };
 }

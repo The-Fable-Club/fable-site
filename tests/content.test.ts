@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { SnapshotEvent } from "@/lib/contract";
 import { eventMediaInput, readTeams, toClubEvent, toMember } from "@/lib/content";
-import { TEAMS } from "@/lib/submissions";
-import { questionsFor } from "@/lib/team-questions";
+import { DEPARTMENTS, TEAMS } from "@/lib/submissions";
+import { backupQuestionFor, questionsFor, toolsHintFor } from "@/lib/team-questions";
 import { resolveEventMedia } from "@/lib/event-media";
 import { heroStrips, openEvents, pastEvents } from "@/lib/events";
 
@@ -126,8 +126,9 @@ describe("toMember", () => {
     const x = toMember({ ...m, year: { mode: "text" as const, text: "Final year" }, links: {} });
     expect(x).toMatchObject({ year: "Final year", email: "" });
   });
-  it("shows the old Technical team under its new name, Projects", () => {
-    expect(toMember({ ...m, role: "Technical" }).role).toBe("Projects");
+  it("shows the old Technical and Projects roles under the new name, Cloud DevOps & Security", () => {
+    expect(toMember({ ...m, role: "Technical" }).role).toBe("Cloud DevOps & Security");
+    expect(toMember({ ...m, role: "Projects" }).role).toBe("Cloud DevOps & Security");
   });
 });
 
@@ -135,21 +136,29 @@ describe("team descriptions (content/teams.json)", () => {
   const teams = readTeams();
   it("describe exactly the teams the form offers, in the same order", () => {
     expect(teams.map((t) => t.name)).toEqual([...TEAMS]);
+    expect(teams.filter((t) => t.name !== "Not sure yet").map((t) => t.name)).toEqual([...DEPARTMENTS]);
   });
-  it("every real team says what it does and what it looks for", () => {
+  it("every real department says what it does, what it looks for, and what tools to mention", () => {
     for (const t of teams.filter((x) => x.name !== "Not sure yet")) {
       expect(t.short.length, t.name).toBeGreaterThan(10);
       expect(t.about.length, t.name).toBeGreaterThan(40);
       expect(t.lookingFor.length, t.name).toBeGreaterThan(0);
+      expect(t.toolsHint.length, t.name).toBeGreaterThan(10);
     }
   });
-  it("each team asks two questions of its own, and everyone gets the shared one (2-3 per person, the board's limit)", () => {
-    for (const t of teams) {
-      expect(t.questions, t.name).toHaveLength(2);
+  it("each department asks three questions + shared one, and defines a 2nd/3rd-pref fit question", () => {
+    for (const t of teams.filter((x) => x.name !== "Not sure yet")) {
+      expect(t.questions, t.name).toHaveLength(3);
+      expect(t.prefQuestionIndex, t.name).toBeGreaterThanOrEqual(0);
+      expect(t.prefQuestionIndex, t.name).toBeLessThan(3);
+      expect(backupQuestionFor(t.name)).toBe(t.questions[t.prefQuestionIndex]);
       const asked = questionsFor(t.name);
-      expect(asked.length, t.name).toBeLessThanOrEqual(3);
+      expect(asked, t.name).toHaveLength(4);
       expect(new Set(asked).size, `${t.name}: a question is repeated`).toBe(asked.length);
     }
+    expect(questionsFor("Not sure yet")).toEqual([]);
+    expect(backupQuestionFor("Not sure yet")).toBeTruthy();
+    expect(toolsHintFor("Not sure yet")).toBeTruthy();
   });
 });
 

@@ -11,7 +11,7 @@ export function POST(req: Request) {
     table: "applications",
     toRow: (v) => applicationRow(v, r.intake),
     closed: () => closedReason(recruitmentState(r, todayIST())),
-    // the longest answers in full, written in a script that takes 3 bytes a character, still fit
-    maxBytes: 32_000,
+    // the expanded form answers + optional links + other-club text in multi-byte scripts still fit
+    maxBytes: 64_000,
   });
 }

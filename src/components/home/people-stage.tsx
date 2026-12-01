@@ -10,7 +10,6 @@ import {
   ChevronDown,
   ChevronUp,
   ClipboardList,
-  Code,
   Crown,
   Mail,
   Megaphone,
@@ -20,6 +19,7 @@ import {
   SkipForward,
   PenLine,
   Play,
+  Shield,
   User,
   Wallet,
   type LucideIcon,
@@ -38,7 +38,7 @@ const ICONS: Record<string, LucideIcon> = {
   "Vice-Chairperson": Award,
   Secretary: PenLine,
   "Co-Secretary": MessageSquare,
-  Projects: Code,
+  "Cloud DevOps & Security": Shield,
   "Web Development": Monitor,
   "Agentic AI": Bot,
   Operations: ClipboardList,
@@ -57,7 +57,7 @@ const GROUPS: { label: string; roles: string[]; icon: LucideIcon; backdrop?: str
   { label: "Secretary & Co-Secretary", roles: ["Secretary", "Co-Secretary"], icon: PenLine, backdrop: "Secretary" },
   { label: "Web Development", roles: ["Web Development"], icon: Monitor },
   { label: "Agentic AI", roles: ["Agentic AI"], icon: Bot },
-  { label: "Projects", roles: ["Projects"], icon: Code },
+  { label: "Cloud DevOps & Security", roles: ["Cloud DevOps & Security"], icon: Shield },
 ];
 
 const rise: Variants = {
@@ -453,7 +453,7 @@ const MOTIF_FOR: Record<string, keyof typeof MOTIFS> = {
   "Co-Secretary": "quill",
   "Web Development": "code",
   "Agentic AI": "robot",
-  Projects: "cube",
+  "Cloud DevOps & Security": "cube",
   Operations: "clipboard",
   Finance: "coin",
   "Creative & Communications": "star",
