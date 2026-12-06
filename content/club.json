@@ -28,7 +28,7 @@
     "status": "open",
     "intake": "2026-27",
     "opens": null,
-    "closes": "2026-12-06",
+    "closes": null,
     "whatsapp": "https://chat.whatsapp.com/J16lN63W4rX93keObrgGNf",
     "taskPrompt": "Think of one small, boring task from your week, like notes, timetables, assignments or club work. How could an AI assistant like Claude help you with it?",
     "taskIsPlaceholder": false
