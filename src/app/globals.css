@@ -416,6 +416,9 @@ body {
 html:has([data-limitless]),
 html:has([data-limitless]) body {
   background: #2c2525;
+  /* no rubber-band over-scroll or sideways drag on this page */
+  overscroll-behavior: none;
+  overflow-x: hidden;
 }
 @keyframes lx-rise {
   from {
