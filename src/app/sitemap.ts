@@ -10,6 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/events`, priority: 0.8 },
     { url: `${SITE_URL}/join`, priority: 0.8 },
     { url: `${SITE_URL}/members`, priority: 0.6 },
+    { url: `${SITE_URL}/limitless`, priority: 0.8 },
     ...events.map((e) => ({ url: `${SITE_URL}/events/${e.slug}`, priority: 0.7 })),
   ];
 }
