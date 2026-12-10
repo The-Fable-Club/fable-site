@@ -57,6 +57,11 @@
   --color-rs-yellow: #f9cc6c;
   --color-rs-violet: #a8a9eb;
   --color-rs-cyan: #85dacc;
+  --color-rs-hover: #f7af9b;
+  --color-rs-crest: #fad4c9;
+  --color-rs-hdr: #feedef;
+  --font-lx-sans: var(--lx-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-lx-mono: var(--lx-mono), ui-monospace, "SF Mono", Menlo, monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -402,3 +407,24 @@ body {
 .boot[data-phase="open"] {
   pointer-events: none;
 }
+
+/* ------------------------------------------------------------------
+   Limitless hackathon page (/limitless): a standalone page in the
+   style of omarchy.org's Ristretto theme. Paints the page edges dark
+   while it is open, and staggers the hero in on load.
+------------------------------------------------------------------- */
+html:has([data-limitless]),
+html:has([data-limitless]) body {
+  background: #2c2525;
+}
+@keyframes lx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.lx-rise {
+  animation: lx-rise 0.9s var(--ease-flow) both;
+  animation-delay: calc(var(--stagger, 0) * 90ms + 150ms);
+}
+
