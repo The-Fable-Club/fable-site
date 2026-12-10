@@ -416,9 +416,12 @@ body {
 html:has([data-limitless]),
 html:has([data-limitless]) body {
   background: #2c2525;
-  /* no rubber-band over-scroll or sideways drag on this page */
+}
+/* No rubber-band over-scroll on this page. Only on <html>: on <body>, with an overflow
+   set, Chrome treats the body as its own scroller and the wheel stops reaching the
+   page. Sideways overflow is already clipped (overflow-x: clip above). */
+html:has([data-limitless]) {
   overscroll-behavior: none;
-  overflow-x: hidden;
 }
 @keyframes lx-rise {
   from {
