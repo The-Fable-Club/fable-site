@@ -41,7 +41,7 @@ export function Footer({ club }: { club: Club }) {
               {c.links.map((l) => (
                 <li key={l.label}>
                   <Link href={l.href} className="text-sm transition-colors duration-500 ease-flow hover:text-paper">
-                    {l.label}
+                    {l.href === "/join" && club.recruitment.state !== "open" ? "How joining works" : l.label}
                   </Link>
                 </li>
               ))}
