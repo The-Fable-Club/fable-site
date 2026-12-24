@@ -25,6 +25,7 @@ npm test                     # unit tests
 | `/events` | Current and upcoming, the full timeline (undecided dates are marked or listed underneath), event history |
 | `/events/[slug]` | Event details, **Register on EventHub** (official VIT registration), our own on-spot form, the FAQ and an ask-a-question box |
 | `/e/[slug]` | Poster short link: redirects to the event page |
+| `/limitless` | Redirects to the hackathon's own site, limitless.thefableclub.com |
 | `/events/[slug]/attendance` | Attendance page: **layout only**, disabled and not linked until the backend exists |
 | `/events/[slug]/hub` | Participant hub (links and announcements from the organisers). Public to anyone with the link. |
 | `/members` | Faculty, board, leads and members; click a card for the bio. Deep link: `/members?m=<slug>` |
